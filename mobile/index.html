@@ -41,12 +41,13 @@
 <header>慧学 · 移动题库</header>
 <div id="list"></div>
 <script>
+    const MOBILE_TYPE_LABELS = {single: '单选题', multiple: '多选题', judge: '判断题'};
     fetch('http://127.0.0.1:5000/api/mobile/questions')
         .then(r => r.json())
         .then(body => {
             document.getElementById('list').innerHTML = body.data.map(q => `
                 <div class="item">
-                    <span class="tag">${q.type === 'single' ? '单选题' : '多选题'}</span>
+                    <span class="tag">${MOBILE_TYPE_LABELS[q.type] || q.type}</span>
                     <div class="stem">${q.stem}</div>
                 </div>
             `).join('');
