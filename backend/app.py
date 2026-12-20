@@ -51,8 +51,15 @@ def _now():
 
 @app.get("/")
 def health():
-    """服务健康检查，供部署运维验证构建来源。"""
-    return jsonify({"status": "ok", "service": "huixue-backend", "time": _now()})
+    """服务健康检查，供部署运维验证构建来源与运行版本。"""
+    return jsonify(
+        {
+            "status": "ok",
+            "service": "huixue-backend",
+            "version": "2.0.1",
+            "time": _now(),
+        }
+    )
 
 
 @app.get("/api/questions")
@@ -107,8 +114,22 @@ def create_question():
 
 @app.get("/api/reports/scores")
 def score_report():
-    """成绩分析报表：返回平均分、最高分、最低分及明细。"""
+    """成绩分析报表：返回平均分、最高分、最低分及明细。
+
+    成绩记录为空时返回结构化空报表，避免除零导致 500。
+    """
     scores = [r["score"] for r in SCORE_RECORDS]
+    if not scores:
+        return jsonify(
+            {
+                "course": "软件工程",
+                "student_count": 0,
+                "average": None,
+                "max": None,
+                "min": None,
+                "details": [],
+            }
+        )
     summary = {
         "course": "软件工程",
         "student_count": len(scores),
