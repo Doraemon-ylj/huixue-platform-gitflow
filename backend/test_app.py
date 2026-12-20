@@ -34,6 +34,29 @@ def test_create_question(client):
     assert resp.get_json()["stem"] == "测试题目"
 
 
+def test_delete_question(client):
+    created = client.post(
+        "/api/questions", json={"stem": "待删除题目"}
+    ).get_json()
+    resp = client.delete(f"/api/questions/{created['id']}")
+    assert resp.status_code == 200
+    assert resp.get_json()["deleted"]["id"] == created["id"]
+    assert client.get(f"/api/questions/{created['id']}").status_code == 404
+
+
+def test_delete_question_not_found(client):
+    resp = client.delete("/api/questions/999")
+    assert resp.status_code == 404
+
+
+def test_judge_question(client):
+    resp = client.get("/api/questions?type=judge")
+    body = resp.get_json()
+    assert resp.status_code == 200
+    assert body["count"] >= 1
+    assert body["data"][0]["type"] == "judge"
+
+
 def test_score_report(client):
     resp = client.get("/api/reports/scores")
     body = resp.get_json()

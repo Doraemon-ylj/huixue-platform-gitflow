@@ -1,6 +1,12 @@
 // 慧学平台前端逻辑：通过后端 API 加载题库与成绩数据。
 const API_BASE = 'http://127.0.0.1:5000';
 
+const TYPE_LABELS = {single: '单选', multiple: '多选', judge: '判断题'};
+
+function typeLabel(type) {
+    return TYPE_LABELS[type] || type;
+}
+
 async function fetchJson(url) {
     const resp = await fetch(url);
     if (!resp.ok) {
@@ -15,7 +21,7 @@ async function loadQuestions() {
     tbody.innerHTML = body.data.map(q => `
         <tr>
             <td>${q.id}</td>
-            <td>${q.type === 'single' ? '单选' : '多选'}</td>
+            <td>${typeLabel(q.type)}</td>
             <td>${q.stem}</td>
             <td>${q.module}</td>
         </tr>
