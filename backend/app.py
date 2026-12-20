@@ -27,6 +27,14 @@ QUESTIONS = [
         "answer": [0, 1, 2],
         "module": "题库",
     },
+    {
+        "id": 3,
+        "type": "judge",
+        "stem": "配置项一经基线化就不能直接修改。",
+        "options": ["正确", "错误"],
+        "answer": 0,
+        "module": "题库",
+    },
 ]
 
 # 内存数据：成绩分析
@@ -64,6 +72,18 @@ def get_question(question_id):
     if question is None:
         return jsonify({"error": "题目不存在", "id": question_id}), 404
     return jsonify(question)
+
+
+@app.delete("/api/questions/<int:question_id>")
+def delete_question(question_id):
+    """删除指定题目，题目不存在时返回 404。"""
+    index = next(
+        (i for i, q in enumerate(QUESTIONS) if q["id"] == question_id), None
+    )
+    if index is None:
+        return jsonify({"error": "题目不存在", "id": question_id}), 404
+    removed = QUESTIONS.pop(index)
+    return jsonify({"deleted": removed})
 
 
 @app.post("/api/questions")
